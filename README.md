@@ -148,8 +148,14 @@ adb shell 'sh /data/local/tmp/harden.sh'
 | 3 | 禁用 `securityserver` / `securitypluginbase` / `UEInfoCheck` | 削弱安装扫描与遥测上报 |
 | 4 | 安装 `adblock_honor` KSU 模块 | 56 条 iptables DROP 拦截广告/监控域名（开机自动重建） |
 | 5 | **禁用荣耀云监控 `com.hihonor.ddmp` + `com.hihonor.collect`**（2026-12-01） | 切断 HnDRSP 埋点管道与 HiAnalytics 采集（该组件持有录屏/录音/读帧缓冲越权权限）。详见 [docs/05 §三之五](docs/05-系统加固与反监控.md) |
+| 6 | **禁用高通 QDMA `com.qti.qcc` + Google 广告框架**（2026-12-01，UAD 比对发现） | 高通设备管理分析平台（212× `qdma`）与 `adservices.api` / `ondevicepersonalization`。详见 [docs/05 §三之六](docs/05-系统加固与反监控.md) |
 
-> **累计禁用包数：191 个**（2026-12-01 核对）
+> **累计禁用包数：194 个**（2026-12-01 核对）
+
+> **`com.qti.qcc` 特殊说明**：manifest 声明 `android:persistent="true"`，
+> `pm disable-user` / `pm suspend` / `kill -9` 都无法阻止系统重拉（`*PERS*` 标记）。
+> 但实测 `enabled=3` 后它**零文件、零网络、零采集**，只剩一个 ~80MB 的空进程壳。
+> 彻底移除需解锁 BL 改 vendor 分区，本机做不到。
 
 ### 广告拦截覆盖
 
