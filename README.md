@@ -36,6 +36,26 @@
 
 ---
 
+## ⚡ 最快路径：一键包（推荐）
+
+**不想看文档？直接用这个：**
+
+```
+oneclick/OneClickRoot-v1.0.zip   (22.8 MB)
+```
+
+1. 解压 → 手机开 USB 调试 → 插线 → 手机点「允许」
+2. **双击 `一键Root.exe`**
+3. 等 3-5 分钟 → 看到 `DONE` 完成
+
+exe 自动做 7 件事：校验内核 → 拿 root（失败重试3次）→ 部署广告拦截 → 系统加固。
+
+**前置依赖**：`adb`（SDK platform-tools）+ `Git for Windows`（提供 bash 跑 setup.sh）
+
+详细说明见 [oneclick/一键包说明.md](oneclick/一键包说明.md) · exe 源码 [oneclick/src/Vs2Root.cs](oneclick/src/Vs2Root.cs)
+
+---
+
 ## 一、这个方案怎么工作（30 秒理解）
 
 ```
