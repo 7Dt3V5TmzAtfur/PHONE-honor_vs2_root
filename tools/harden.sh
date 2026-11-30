@@ -78,6 +78,17 @@ else
   echo "    adb shell 'mkdir -p $KSU_MOD && cp -r /data/local/tmp/adblock_honor/* $KSU_MOD/'"
 fi
 
+# ---------------------------------------------- 3b. clear update badge
+echo ""
+echo "=== [3b] Clear software-update red dot badge ==="
+settings put secure hn_new_system_update 0 2>/dev/null && echo "  hn_new_system_update=0"
+settings put secure hn_new_cota_update 0 2>/dev/null && echo "  hn_new_cota_update=0"
+settings put system upgrade_guide_lightpot "" 2>/dev/null && echo "  lightpot cleared"
+settings put system sys_update_service_state 0 2>/dev/null
+settings put system ota_service_updated 0 2>/dev/null
+am force-stop com.android.settings 2>/dev/null
+echo "  settings app restarted"
+
 # ---------------------------------------------------------- verify
 echo ""
 echo "=========================================="
@@ -102,6 +113,10 @@ echo "$N/4 disabled"
 
 echo -n "update_engine : "
 getprop init.svc.update_engine
+
+echo -n "update badge  : "
+V=$(settings get secure hn_new_system_update 2>/dev/null)
+[ "$V" = "0" ] && echo "off OK" || echo "ON ($V)"
 
 echo -n "iptables DROP : "
 iptables -L OUTPUT -n 2>/dev/null | grep -c DROP
