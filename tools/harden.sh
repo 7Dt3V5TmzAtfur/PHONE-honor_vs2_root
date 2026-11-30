@@ -64,6 +64,77 @@ for pid in $SCAN_PIDS; do
   kill -9 "$pid" 2>/dev/null && echo "  killed security_scan pid=$pid"
 done
 
+# ------------------------------------ 3c. cloud monitoring (2026-12-01)
+echo ""
+echo "=== [3c] Disable cloud monitoring packages ==="
+# Honor's own telemetry stack, verified on 2026-12-01 (see docs/05 §3.5):
+#   ddmp     HnDRSP - Device Report/Statistics Platform. 92x Tracker,
+#            48x deviceinfo, 17x StatisticInfo. PERSISTENT.
+#   collect  HnCollect - HiAnalytics SDK (hianalytics/HAEvent/eventId),
+#            467x Exception (crash reporting). Collects imei/oaid/udid/
+#            androidId/latitude/longitude. Holds CAPTURE_VIDEO_OUTPUT,
+#            READ_FRAME_BUFFER, BIND_ACCESSIBILITY_SERVICE.
+#
+# NOT touched on purpose:
+#   collectcenter    Honor Notes/Favourites (Memo/Note/Workspace)
+#   dmsdp            Distributed device virtualization (screen share)
+#   hiview*          already disabled in an earlier batch
+for p in com.hihonor.ddmp com.hihonor.collect; do
+  if pm disable-user --user 0 "$p" >/dev/null 2>&1; then
+    echo "  OK   $p"
+  else
+    if pm list packages --user 0 -d 2>/dev/null | grep -q "$p"; then
+      echo "  OK   $p (already disabled)"
+    else
+      echo "  SKIP $p (not installed)"
+    fi
+  fi
+  cmd appops set "$p" RUN_ANY_IN_BACKGROUND deny >/dev/null 2>&1
+  am force-stop "$p" >/dev/null 2>&1
+done
+
+# Google ad stack (same packages already handled on the OPPO device).
+for p in com.android.adservices.api \
+         com.android.ondevicepersonalization.services; do
+  if pm disable-user --user 0 "$p" >/dev/null 2>&1; then
+    echo "  OK   $p"
+  elif pm list packages --user 0 -d 2>/dev/null | grep -q "$p"; then
+    echo "  OK   $p (already disabled)"
+  else
+    echo "  SKIP $p (not installed)"
+  fi
+  cmd appops set "$p" RUN_ANY_IN_BACKGROUND deny >/dev/null 2>&1
+  am force-stop "$p" >/dev/null 2>&1
+done
+
+# ------------------------------------ 3d. Qualcomm QDMA (2026-12-01)
+echo ""
+echo "=== [3d] Neutralize Qualcomm QDMA (com.qti.qcc) ==="
+# Qualcomm Device Management and Analytics: 212x "qdma", 44x "Collectors",
+# 19x "QDMASTATSD". Declared android:persistent="true", so ActivityManager
+# respawns it (*PERS*) - disable/suspend/kill all fail to stop the process.
+# After enabled=3 however it writes nothing and opens no sockets, so the
+# remaining step is a UID-level iptables DROP as a safety net.
+QCC_PKG=com.qti.qcc
+if pm list packages 2>/dev/null | grep -q "^package:$QCC_PKG$"; then
+  pm disable-user --user 0 "$QCC_PKG" >/dev/null 2>&1 && echo "  OK   $QCC_PKG disabled"
+  cmd appops set "$QCC_PKG" RUN_ANY_IN_BACKGROUND deny >/dev/null 2>&1
+  pm suspend --user 0 "$QCC_PKG" >/dev/null 2>&1 && echo "  OK   $QCC_PKG suspended"
+  am force-stop "$QCC_PKG" >/dev/null 2>&1
+
+  QCC_UID=$(pm list packages -U 2>/dev/null | grep "$QCC_PKG" | grep -oE 'uid:[0-9]+' | cut -d: -f2)
+  if [ -n "$QCC_UID" ]; then
+    iptables -D OUTPUT -m owner --uid-owner "$QCC_UID" -j DROP 2>/dev/null
+    if iptables -I OUTPUT -m owner --uid-owner "$QCC_UID" -j DROP 2>/dev/null; then
+      echo "  OK   iptables DROP uid=$QCC_UID ($QCC_PKG)"
+    else
+      echo "  WARN could not add iptables rule for uid=$QCC_UID"
+    fi
+  fi
+else
+  echo "  SKIP $QCC_PKG (not installed)"
+fi
+
 # ---------------------------------------------------- 4. ad blocking
 echo ""
 echo "=== [4/4] Ad/monitor blocklist (iptables) ==="
@@ -124,6 +195,27 @@ iptables -L OUTPUT -n 2>/dev/null | grep -c DROP
 echo -n "scan killer   : "
 ps -A -o NAME 2>/dev/null | grep -q kscan_kill && echo "running" || echo "not running (starts on module load)"
 
+echo -n "cloud monitor : "
+CM=0
+for p in com.hihonor.ddmp com.hihonor.collect \
+         com.android.adservices.api com.android.ondevicepersonalization.services; do
+  pm list packages --user 0 -d 2>/dev/null | grep -q "$p" && CM=$((CM+1))
+done
+echo "$CM/4 disabled"
+
+echo -n "qualcomm qdma : "
+if pm list packages --user 0 -d 2>/dev/null | grep -q '^package:com.qti.qcc$'; then
+  U=$(pm list packages -U 2>/dev/null | grep com.qti.qcc | grep -oE 'uid:[0-9]+' | cut -d: -f2)
+  if iptables -S OUTPUT 2>/dev/null | grep -q "uid-owner $U"; then
+    echo "disabled + net-blocked (uid=$U)"
+  else
+    echo "disabled (iptables rule missing)"
+  fi
+else
+  echo "NOT disabled"
+fi
+
 echo ""
 echo "Done. Note: iptables rules vanish on reboot unless KSU module loads."
 echo "      Re-run GhostLock after every reboot to restore root + rules."
+echo "      The UID DROP rule for com.qti.qcc is re-applied by this script."
