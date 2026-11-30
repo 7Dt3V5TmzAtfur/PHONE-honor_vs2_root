@@ -1,0 +1,19 @@
+* text=auto
+*.sh text eol=lf
+*.prop text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+*.apk binary
+*.gz binary
+*.png binary
+*.exe binary
+exploit-* binary
+kernelsu.ko binary
+ksud binary
+load_ko binary
+magiskpolicy binary
+kmsg_dumper binary
+ksu_loader.tmpl text eol=lf
+manifest text eol=lf
+ksu_rules text eol=lf
+hosts text eol=lf

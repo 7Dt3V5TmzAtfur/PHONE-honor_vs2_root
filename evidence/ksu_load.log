@@ -1,0 +1,57 @@
+=== loader start ===
+uid=0(root) gid=0(root) groups=0(root) context=u:r:kernel:s0
+Permissive
+84
+=== save logs from previous runs (before anything risky) ===
+preserved ksu_run_20261130_191507/gl.log
+=== runtime addresses from the exploit ===
+COMMIT_CRED_RT=0xffffffe8459616d4 BOOTID_CTL_RT=0xffffffe84824a018 BOOTID_BUF_RT=0xffffffe84849bd5d
+=== waiting for the exploit to disable sig_enforce (runs in parallel) ===
+sig_enforce=N after 3s
+hisecd frozen pid=1973
+=== relax kptr_restrict and prepare the fake kallsyms ===
+kptr was=2
+addendum: ffffffe8459616d4 T commit_creds (fake lines=590720)
+=== SELinux policy injection (once, before the module load) ===
+pristine policy snapshot: 1767200 bytes
+magiskpolicy exit=0
+policy injected OK (ctx=u:r:kernel:s0)
+=== load_ko (init_module flags=0) ===
+panic_on_oops(before)=1
+ksu params: bootid_ctl=0xffffffe84824a018 bootid_buf=0xffffffe84849bd5d pristine_policy=/data/local/tmp/ksu_run_20261130_191633/pristine_policy
+load_ko_exit=0
+kernelsu 212992 0 - Live 0xffffffe8486f6000 (OE)
+=== loadko_result.log ===
+[*] read /data/local/tmp/ksu_run_20261130_191633/kernelsu.ko (6588024 bytes)
+[*] symtab: 2218 symbols
+[*] undefined symbols to resolve: 208
+[*] resolved 208/208 from /proc/kallsyms
+[*] patched 208 symbols to SHN_ABS; 0 unresolved
+[*] loading via init_module (flags=0, vermagic flags-only compare)
+[+] module loaded OK!
+=== KSU userspace bring-up ===
+post-fs-data exit=0
+=== post-fs-data stage log ===
+services exit=0
+=== services stage log ===
+boot-completed exit=0
+install exit=0
+-rwxr-xr-x 1 root root 4892712 2026-11-30 19:16 /data/adb/ksud
+=== restore security settings (before re-enabling SELinux) ===
+panic_on_oops=1
+sig_enforce=Y
+umount OK
+kptr restored=2
+=== clean up leftovers from earlier runs ===
+cleanup done
+=== process cleanup (immediate) ===
+exploit processes stopped
+kmsg_dumper + cmd watcher stopped
+=== resume hisecd (a frozen hisecd wedges Honor's periodic ===
+=== root scan -> daily system_server watchdog soft-reboots) ===
+hisecd resumed pid=1973
+=== late module-stage output (async stragglers) ===
+=== final ===
+KernelSU module loaded
+98
+=== re-enable SELinux enforcing (last step) ===

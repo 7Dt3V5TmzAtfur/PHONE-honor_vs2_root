@@ -1,0 +1,8 @@
+# Large OTA packages (not part of this repo)
+*.zip
+update_*.zip
+base*_out/
+ghostlock_h80gt/
+ksu_versions/
+# temp
+*.log.tmp

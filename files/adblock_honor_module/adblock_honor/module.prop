@@ -1,0 +1,6 @@
+id=adblock_honor
+name=Honor Vs2 Ad/Monitor Blocklist
+version=v1
+versionCode=1
+author=local
+description=Blocks 57 ad/monitoring domains via hosts (57 entries)
