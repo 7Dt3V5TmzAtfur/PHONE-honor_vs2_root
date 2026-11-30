@@ -147,6 +147,9 @@ adb shell 'sh /data/local/tmp/harden.sh'
 | 2 | 清空 `/data/update/HnOUC/*` | 删除已下载的 7.78 GB 全量包 |
 | 3 | 禁用 `securityserver` / `securitypluginbase` / `UEInfoCheck` | 削弱安装扫描与遥测上报 |
 | 4 | 安装 `adblock_honor` KSU 模块 | 56 条 iptables DROP 拦截广告/监控域名（开机自动重建） |
+| 5 | **禁用荣耀云监控 `com.hihonor.ddmp` + `com.hihonor.collect`**（2026-12-01） | 切断 HnDRSP 埋点管道与 HiAnalytics 采集（该组件持有录屏/录音/读帧缓冲越权权限）。详见 [docs/05 §三之五](docs/05-系统加固与反监控.md) |
+
+> **累计禁用包数：191 个**（2026-12-01 核对）
 
 ### 广告拦截覆盖
 
