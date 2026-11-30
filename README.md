@@ -198,7 +198,8 @@ honor-vs2-root/
 |---|---|---|
 | **meta-overlayfs** v1.3.1 | `files/modules/meta-overlayfs.zip` | ⭐ **必装前置**（KSU 3.x 没它模块不挂载） |
 | BusyBox NDK v1.36.1 | `files/modules/busybox-ndk.zip` | 358 个 Linux 命令 |
-| adblock_honor | `files/adblock_honor_module/` | DNS 层广告拦截（见 docs/05 §3.4） |
+| **adblock_honor** | `files/adblock_honor_module/` | ⭐ **DNS+IP 双层拦截，实测 8/8 阻断 0 误伤** |
+| ~~bindhosts v2.1.5~~ | `files/modules/bindhosts.zip` | ❌ **本机无效**（MagicOS netd 不读 hosts），仅存档 |
 
 ### 安装顺序（重要）
 

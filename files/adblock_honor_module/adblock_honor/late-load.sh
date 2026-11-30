@@ -3,8 +3,9 @@
 # This is the ONLY hook that runs in KernelSU late-load mode.
 MODDIR=${0%/*}
 
-# hosts bind (MagicOS netd may ignore it; kept as harmless double-insurance)
-mount --bind "$MODDIR/system/etc/hosts" /system/etc/hosts 2>/dev/null
+# NOTE: hosts bind removed — MagicOS netd does NOT read /etc/hosts.
+# Verified: with 6545-line bindhosts/AdAway hosts mounted, resolution was
+# unaffected. Only the iptables DNS layer actually blocks anything here.
 
 # --- Primary: DNS-layer blocking (immune to CDN IP rotation) ---
 if [ -x "$MODDIR/dns_block.sh" ]; then
