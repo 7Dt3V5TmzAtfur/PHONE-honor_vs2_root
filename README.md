@@ -192,6 +192,28 @@ honor-vs2-root/
 
 ---
 
+## 四之补充、KernelSU 模块（可选但推荐）
+
+| 模块 | 文件 | 作用 |
+|---|---|---|
+| **meta-overlayfs** v1.3.1 | `files/modules/meta-overlayfs.zip` | ⭐ **必装前置**（KSU 3.x 没它模块不挂载） |
+| BusyBox NDK v1.36.1 | `files/modules/busybox-ndk.zip` | 358 个 Linux 命令 |
+| adblock_honor | `files/adblock_honor_module/` | DNS 层广告拦截（见 docs/05 §3.4） |
+
+### 安装顺序（重要）
+
+1. 先装 **meta-overlayfs** → **重启**（唯一需要重启的模块）
+2. 再装 BusyBox（可选）
+3. 跑 GhostLock 拿 root → `late-load.sh` 自动执行 adblock
+
+### 为什么必须装 meta-overlayfs
+
+> KernelSU v3.0 起移除了内置 overlayfs。**没有 metamodule，所有模块的 `system/` 目录都不会挂载**，只有脚本能跑。
+
+详细说明见 [docs/05 §3.4.5](docs/05-系统加固与反监控.md#345-metamodule-前置kerneluser-3x-硬性要求)。
+
+---
+
 ## 五、必需文件清单（复现只需这些）
 
 | 文件 | 大小 | 必需性 | 说明 |
